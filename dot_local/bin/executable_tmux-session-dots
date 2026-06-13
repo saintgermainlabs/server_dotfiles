@@ -24,16 +24,9 @@ set -uo pipefail
 current=${1:-}
 TAB=$'\t'   # field delimiter for the -F table; '|' is legal in a session name.
 
-# Aggregate @agent_state to a numeric rank per session in ONE awk pass over every
-# window (needs-input 3 > running 2 > idle 1 > none/unset 0) — same one-pass shape
-# as tmux-sessionizer. A session whose windows are all none/unset is simply absent
-# here and falls through to rank 0 on the lookup below.
-win_states=$(tmux list-windows -a -F "#{session_name}${TAB}#{@agent_state}" 2>/dev/null || true)
-session_ranks=$(printf '%s\n' "$win_states" | awk -F"$TAB" '
-  { r = $2=="needs-input" ? 3 : $2=="running" ? 2 : $2=="idle" ? 1 : 0 }
-  r > seen[$1] { seen[$1] = r }
-  END { for (s in seen) print s "\t" seen[s] }
-')
+# Per-session agent-state rank (needs-input 3 > running 2 > idle 1 > none 0).
+# Shared helper — see executable_tmux-session-ranks.
+session_ranks=$("$HOME/.local/bin/tmux-session-ranks")
 ranks_nl=$'\n'"$session_ranks"$'\n'   # \n<name>\t<rank>\n … for fork-free lookup
 
 # Sessions in name order (list-sessions' default sort) — a stable order so each
