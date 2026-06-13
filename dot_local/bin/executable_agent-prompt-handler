@@ -1,0 +1,25 @@
+#!/bin/sh
+# Handle a UserPromptSubmit hook payload: if the user typed a bare `e`, exit
+# the agent session (via agent-exit); otherwise mark the tab running.
+#
+# Shared by Claude Code (modify_settings.json) and Codex (private_hooks.json).
+# Each agent sends a slightly different payload shape, so the jq extraction
+# tries multiple field names: .prompt (Claude) then .message / .input / .text
+# (Codex and future agents).  The first non-null wins.
+#
+# Reads the hook payload from stdin.  $HOME is expected to be literal in the
+# hook command strings — /bin/sh expands it at hook runtime.
+
+set -eu
+
+dir=$(dirname "$0")
+payload=$(cat)
+
+prompt=$(printf '%s' "$payload" \
+  | jq -r '.prompt // .message // .input // .text // empty' 2>/dev/null)
+
+if [ "$prompt" = e ]; then
+    printf '%s' "$payload" | "$dir/agent-exit"
+else
+    "$dir/agent-state" running
+fi

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Aggregate @agent_state across all tmux windows into a single per-session
+# numeric rank.  Precedence: needs-input 3 > running 2 > idle 1 > none 0.
+# Outputs one "<session_name>\t<rank>" line per session that has any state set.
+#
+# Shared by tmux-sessionizer (the Alt+f project picker) and tmux-session-dots
+# (the status-bar summary dots) — both need the same aggregation and previously
+# carried identical copies of the awk pipeline below.
+#
+# No-op (empty output) when tmux isn't running.  Always exits 0.
+
+TAB=$(printf '\t')
+
+tmux list-windows -a -F "#{session_name}${TAB}#{@agent_state}" 2>/dev/null \
+  | awk -F"$TAB" '
+      { r = $2=="needs-input" ? 3 : $2=="running" ? 2 : $2=="idle" ? 1 : 0 }
+      r > seen[$1] { seen[$1] = r }
+      END { for (s in seen) print s "\t" seen[s] }
+    '
