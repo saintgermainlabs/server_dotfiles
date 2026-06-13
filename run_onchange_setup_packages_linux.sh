@@ -83,7 +83,7 @@ if ! command -v eza >/dev/null 2>&1; then
         sudo chmod 644 /etc/apt/keyrings/gierens.gpg
     fi
     if [ ! -f /etc/apt/sources.list.d/gierens.list ]; then
-        echo "deb [signed-by=/etc/apt/keyrings/gierens.gpg] http://deb.gierens.de stable main" \
+        echo "deb [signed-by=/etc/apt/keyrings/gierens.gpg] https://deb.gierens.de stable main" \
             | sudo tee /etc/apt/sources.list.d/gierens.list >/dev/null
         sudo chmod 644 /etc/apt/sources.list.d/gierens.list
     fi
