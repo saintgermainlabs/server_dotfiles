@@ -1,4 +1,5 @@
 #!/bin/sh
+set -eu
 
 echo "Setting up environment for macOS..."
 
@@ -14,7 +15,7 @@ fi
 
 # Always update Homebrew for latest casks and formulae
 echo "Updating Homebrew..."
-brew update
+brew update || echo "Warning: brew update had issues, continuing with stale formulae." >&2
 
 # Cask programs
 CASKS=(
@@ -44,7 +45,7 @@ for cask in "${CASKS[@]}"; do
     if brew list --cask "$cask_name" &>/dev/null 2>&1; then
         echo "Already installed, skipping: $cask_name"
     else
-        brew install --cask "$cask"
+        brew install --cask "$cask" || echo "Warning: failed to install cask: $cask_name" >&2
     fi
 done
 
@@ -77,7 +78,8 @@ defaults write -g NSAutomaticWindowAnimationsEnabled -bool false
 
 # Install netbird service for VPN Mesh access
 if ! sudo launchctl list | grep -q netbird; then
-    sudo netbird service install
-    sudo netbird service start
+    if ! sudo netbird service install || ! sudo netbird service start; then
+        echo "Warning: netbird service setup failed." >&2
+    fi
 fi
 # netbird up # run this once to login
