@@ -1,4 +1,5 @@
 #!/bin/sh
+set -eu
 
 echo "Setting up environment for macOS..."
 
@@ -12,7 +13,7 @@ else
 fi
 
 # Update homebrew recipes
-brew update
+brew update || echo "Warning: brew update had issues, continuing with stale formulae." >&2
 
 # Install GNU core utilities (those that come with OS X are outdated)
 brew install coreutils
@@ -61,10 +62,10 @@ PACKAGES=(
   watch
   pngpaste # clipboard image -> PNG, used by img-clip.nvim in neovim
 )
-brew install ${PACKAGES[@]}
+brew install ${PACKAGES[@]} || echo "Warning: some brew packages failed to install." >&2
 
 echo "Cleaning up..."
-brew cleanup
+brew cleanup || true
 
 # Install VSCode extensions
 
@@ -85,7 +86,7 @@ VSCODE_EXTENSIONS=(
 if command -v code >/dev/null 2>&1; then
     echo "Installing VSCode extensions..."
     for ext in "${VSCODE_EXTENSIONS[@]}"; do
-        code --install-extension "$ext" --force
+        code --install-extension "$ext" --force || echo "Warning: failed to install VSCode extension: $ext" >&2
     done
 else
     echo "VSCode 'code' CLI not found on PATH; skipping extension install."
@@ -93,13 +94,15 @@ fi
 
 # Install Claude Code
 if ! brew list --cask claude-code >/dev/null 2>&1; then
-    brew install --cask claude-code
+    brew install --cask claude-code || echo "Warning: failed to install claude-code." >&2
 fi
 
 # Install agentsview (https://www.agentsview.io/)
-uv tool install agentsview
+uv tool install agentsview || echo "Warning: failed to install agentsview." >&2
 
 # Install agy (antigravity CLI)
 if ! command -v agy >/dev/null 2>&1; then
-    curl -fsSL https://antigravity.google/cli/install.sh | bash
+    if ! curl -fsSL https://antigravity.google/cli/install.sh | bash; then
+        echo "agy (antigravity CLI) install failed; skipping." >&2
+    fi
 fi

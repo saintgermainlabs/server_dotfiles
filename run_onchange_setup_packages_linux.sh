@@ -123,6 +123,8 @@ fi
 
 # agy — antigravity CLI
 if ! command -v agy >/dev/null 2>&1; then
-    curl -fsSL https://antigravity.google/cli/install.sh | bash
+    if ! curl -fsSL https://antigravity.google/cli/install.sh | bash; then
+        echo "agy (antigravity CLI) install failed; skipping." >&2
+    fi
 fi
 echo "=== chezmoi: linux CLI tools ready ==="

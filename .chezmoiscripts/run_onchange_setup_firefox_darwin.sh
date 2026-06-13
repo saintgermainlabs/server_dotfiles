@@ -1,4 +1,5 @@
 #!/bin/sh
+set -eu
 # Firefox user.js settings
 # Source: https://joshua.hu/firefox-making-right-click-not-suck
 
